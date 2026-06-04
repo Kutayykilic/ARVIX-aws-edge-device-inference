@@ -70,7 +70,6 @@ def main():
         except Exception as e:
             logger.error(f"Error during fetch cycle: {e}", exc_info=True)
 
-        # Wait for next poll cycle
         logger.info(
             f"Sleeping {settings.arxiv.poll_interval_minutes} minutes "
             f"until next poll..."

@@ -14,7 +14,7 @@ class KafkaSettings(BaseSettings):
     auto_offset_reset: str = "earliest"
     enable_auto_commit: bool = False
     max_poll_records: int = 10
-    max_request_size: int = 5242880  # 5MB
+    max_request_size: int = 5242880
 
 
 class MilvusSettings(BaseSettings):
@@ -67,7 +67,6 @@ class Settings(BaseSettings):
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 
 
-# Global singleton
 _settings = None
 
 

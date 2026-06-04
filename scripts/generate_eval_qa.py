@@ -92,10 +92,8 @@ def call_llm(system: str, user: str, max_tokens: int = 1400,
 
 def parse_qa_json(raw: str) -> list[dict]:
     """Qwen may wrap JSON in prose or code fences; extract it."""
-    # Strip code fences
     raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(),
                  flags=re.MULTILINE)
-    # Find the first { ... } block
     m = re.search(r"\{.*\}", raw, flags=re.DOTALL)
     if not m:
         return []
@@ -128,12 +126,10 @@ def main():
     ap.add_argument("--pdf-dir", default="data/pdfs")
     args = ap.parse_args()
 
-    # Build candidate list
     candidates = []
     if args.papers_file:
         with open(args.papers_file) as f:
             ids = [line.strip() for line in f if line.strip()]
-        # Look up title from metadata
         meta = {}
         with open("data/metadata.jsonl") as f:
             for line in f:
@@ -150,7 +146,6 @@ def main():
                 if len(candidates) >= args.num_papers * 2:
                     break
 
-    # Filter to papers we have PDFs for
     pdf_dir = Path(args.pdf_dir)
     viable = []
     for c in candidates:

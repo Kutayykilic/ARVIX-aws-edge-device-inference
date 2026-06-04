@@ -45,7 +45,6 @@ def main():
         logger.error("Run bulk_download.py first!")
         sys.exit(1)
 
-    # Load metadata
     papers = []
     with open(metadata_file) as f:
         for line in f:
@@ -56,7 +55,6 @@ def main():
 
     logger.info(f"Loaded {len(papers)} papers from {metadata_file}")
 
-    # If using local PDFs, verify they exist
     if args.use_local_pdf:
         pdf_dir = data_dir / "pdfs"
         available = []
@@ -69,7 +67,6 @@ def main():
         logger.info(f"{len(available)}/{len(papers)} have local PDFs")
         papers = available
 
-    # Publish to Kafka
     producer = create_producer()
     published = 0
 

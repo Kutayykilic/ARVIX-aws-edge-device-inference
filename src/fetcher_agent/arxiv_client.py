@@ -20,7 +20,6 @@ def fetch_papers(settings: Optional[ArxivSettings] = None) -> list[RawPaperMessa
     """Fetch latest papers from arXiv in the configured categories."""
     settings = settings or get_settings().arxiv
 
-    # Build query: cat:cs.CV OR cat:cs.AI
     category_query = "+OR+".join(f"cat:{cat}" for cat in settings.categories)
     params = {
         "search_query": category_query,
@@ -60,7 +59,6 @@ def fetch_papers(settings: Optional[ArxivSettings] = None) -> list[RawPaperMessa
             if cat.get("term") not in categories
         )
 
-        # Find PDF link
         pdf_url = ""
         for link in entry.findall(f"{ATOM_NS}link"):
             if link.get("title") == "pdf":
@@ -87,7 +85,6 @@ def fetch_papers(settings: Optional[ArxivSettings] = None) -> list[RawPaperMessa
 def _extract_paper_id(arxiv_url: str) -> str:
     """Extract paper ID from arXiv URL (e.g., 'http://arxiv.org/abs/2301.12345v1' -> '2301.12345')."""
     raw_id = arxiv_url.rstrip("/").split("/")[-1]
-    # Remove version suffix
     if "v" in raw_id:
         raw_id = raw_id.rsplit("v", 1)[0]
     return raw_id

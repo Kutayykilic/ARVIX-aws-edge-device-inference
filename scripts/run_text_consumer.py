@@ -85,9 +85,7 @@ def main():
     while running:
         messages = consumer.poll(timeout_ms=2000)
         if not messages:
-            # Flush any remaining and continue
             flush()
-            # If queue seems drained, log and keep polling
             elapsed = time.time() - start_time
             if processed > 0:
                 rate = processed / elapsed if elapsed > 0 else 0

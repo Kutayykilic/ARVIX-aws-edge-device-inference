@@ -24,7 +24,6 @@ def retrieve(question: str, top_k: int = 5) -> dict:
     connect()
     query_embedding = embed_text(question)
 
-    # Search text chunks
     text_collection = create_text_chunks_collection()
     text_results = search_vectors(
         text_collection,
@@ -33,7 +32,6 @@ def retrieve(question: str, top_k: int = 5) -> dict:
         output_fields=["paper_id", "chunk_text", "section_title", "page_number"],
     )
 
-    # Search visual summaries
     visual_collection = create_visual_summaries_collection()
     visual_results = search_vectors(
         visual_collection,
@@ -42,7 +40,6 @@ def retrieve(question: str, top_k: int = 5) -> dict:
         output_fields=["paper_id", "figure_label", "caption", "summary", "diagram_type"],
     )
 
-    # Collect all paper IDs for cross-referencing
     paper_ids = set()
     text_hits = []
     for hit in text_results:

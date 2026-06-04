@@ -33,7 +33,6 @@ def chunk_text(
     if len(text) < min_chunk_size:
         return []
 
-    # If text fits in one chunk, return as-is
     if len(text) <= chunk_size:
         return [{
             "chunk_text": text.strip(),
@@ -50,9 +49,7 @@ def chunk_text(
     while start < len(text):
         end = start + chunk_size
 
-        # Try to break at a sentence boundary
         if end < len(text):
-            # Look for period, question mark, or newline near the end
             for boundary_char in [". ", "? ", "! ", "\n"]:
                 boundary = text.rfind(boundary_char, start + chunk_size // 2, end)
                 if boundary != -1:
@@ -71,7 +68,6 @@ def chunk_text(
             })
             chunk_idx += 1
 
-        # Move start forward, accounting for overlap
         start = end - overlap
         if start >= len(text):
             break

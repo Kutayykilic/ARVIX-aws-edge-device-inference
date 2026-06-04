@@ -39,11 +39,9 @@ def main():
             return
         embeddings = embed_texts(batch_texts)
         now = int(datetime.utcnow().timestamp())
-        # Re-build rows with the embedding vector now that we have it.
         for i, row in enumerate(batch_records):
             row["embedding"] = embeddings[i]
             row["created_at"] = now
-        # Columnar insert matching the schema order.
         collection.insert([
             [r["id"] for r in batch_records],
             [r["paper_id"] for r in batch_records],
@@ -69,7 +67,6 @@ def main():
 
         summary = data.get("vlm_summary", "") or ""
         caption = data.get("original_caption", "") or ""
-        # Embed text = summary (falls back to caption if empty).
         embed_src = summary if summary.strip() else caption
         if not embed_src.strip():
             continue

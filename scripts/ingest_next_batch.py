@@ -28,14 +28,12 @@ def main():
     metadata_file = data_dir / "metadata.jsonl"
     pdf_dir = data_dir / "pdfs"
 
-    # Load all metadata
     all_papers = []
     with open(metadata_file) as f:
         for line in f:
             all_papers.append(json.loads(line))
     logger.info(f"Loaded {len(all_papers)} total papers from metadata")
 
-    # Filter to those with local PDFs
     with_pdfs = []
     for p in all_papers:
         safe_name = p["paper_id"].replace("/", "_")
@@ -45,12 +43,10 @@ def main():
             with_pdfs.append(p)
     logger.info(f"{len(with_pdfs)} have local PDFs")
 
-    # Select batch: skip first N, take next M
     batch = with_pdfs[args.skip : args.skip + args.count]
     logger.info(f"Selected batch: papers {args.skip}..{args.skip + len(batch)} "
                 f"({len(batch)} papers)")
 
-    # Save manifest of what we're ingesting
     manifest_path = data_dir / f"ingest_manifest_{args.skip}_{args.skip + args.count}.jsonl"
     with open(manifest_path, "w") as f:
         for p in batch:
@@ -61,7 +57,6 @@ def main():
             }) + "\n")
     logger.info(f"Manifest saved: {manifest_path}")
 
-    # Publish to Kafka
     producer = create_producer()
     for i, paper in enumerate(batch):
         msg = RawPaperMessage(

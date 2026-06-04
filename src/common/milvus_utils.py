@@ -54,7 +54,6 @@ def create_visual_summaries_collection(settings: Optional[MilvusSettings] = None
     schema = CollectionSchema(fields, description="Visual summaries from arXiv paper diagrams")
     collection = Collection(name, schema)
 
-    # Create index on embedding field
     collection.create_index(
         field_name="embedding",
         index_params={

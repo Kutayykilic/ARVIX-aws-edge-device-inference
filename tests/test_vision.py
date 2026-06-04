@@ -54,7 +54,6 @@ class TestImageProcessing:
             assert path.exists()
             assert path.name == "fig_1_summary.json"
 
-            # Verify JSON content
             data = json.loads(path.read_text())
             assert data["image_id"] == "test_paper_fig_1"
             assert data["vlm_summary"] == "This shows a transformer architecture with..."
@@ -75,7 +74,6 @@ class TestImageProcessing:
         result = resize_image_b64(img_b64, max_size=1024)
         assert result != img_b64
 
-        # Verify the resized image is smaller
         from PIL import Image
         import io
         resized_data = base64.b64decode(result)

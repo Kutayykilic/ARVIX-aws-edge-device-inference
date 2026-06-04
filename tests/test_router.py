@@ -18,7 +18,6 @@ class TestPdfParser:
             re.IGNORECASE | re.DOTALL,
         )
 
-        # Test various caption formats
         assert fig_pattern.match("Figure 1: Architecture overview")
         assert fig_pattern.match("Fig. 2. Results comparison")
         assert fig_pattern.match("Figure 3a: Detail view")
@@ -40,12 +39,10 @@ class TestPdfParser:
         results = associate_captions(images, text_blocks)
 
         assert len(results) == 2
-        # First image should match "Figure 1"
         _, label1, caption1 = results[0]
         assert "Figure 1" in label1
         assert "Architecture" in caption1
 
-        # Second image should match "Figure 2"
         _, label2, caption2 = results[1]
         assert "Figure 2" in label2
 

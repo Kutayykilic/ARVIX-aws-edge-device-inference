@@ -53,7 +53,6 @@ def main():
     logger = setup_logging(f"bulk_{args.worker_id}")
     logger.info(f"Worker {args.worker_id}: papers [{args.start}, {args.end})")
 
-    # Load metadata slice
     metas = []
     with open("data/metadata.jsonl") as f:
         for i, line in enumerate(f):
@@ -77,9 +76,9 @@ def main():
     total_chunks = 0
     start_time = time.time()
     last_log = start_time
-    pending_buffer = []   # accumulate chunks across papers
-    BUFFER_SIZE = 1000    # flush after this many chunks
-    FLUSH_EVERY_PAPERS = 200  # Milvus flush cadence
+    pending_buffer = []
+    BUFFER_SIZE = 1000
+    FLUSH_EVERY_PAPERS = 200
 
     def emit(buffer, force_flush=False):
         nonlocal pending_buffer, total_chunks

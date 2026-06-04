@@ -26,13 +26,11 @@ def _check_vision_support(settings: VisionSettings) -> bool:
     if _supports_vision is not None:
         return _supports_vision
 
-    # Try a simple health/model check
     try:
         url = f"{settings.server_url}/v1/models"
         resp = requests.get(url, timeout=5)
         if resp.ok:
             data = resp.json()
-            # Check if model name suggests vision capability
             model_id = data.get("data", [{}])[0].get("id", "")
             _supports_vision = any(kw in model_id.lower() for kw in ["pixtral", "llava", "vision", "vl"])
             logger.info(f"Vision support: {_supports_vision} (model: {model_id})")
@@ -162,7 +160,6 @@ def _send_request(url: str, payload: dict, settings: VisionSettings) -> dict:
     result = response.json()
     content = result["choices"][0]["message"]["content"]
 
-    # Parse structured response
     diagram_type = "other"
     summary = content
 

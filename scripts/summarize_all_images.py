@@ -23,7 +23,6 @@ def main():
         except Exception as e:
             print(f"Failed to read {sc}: {e}")
 
-    # Aggregate stats
     types = Counter(r["diagram_type"] for r in records)
     by_paper = defaultdict(list)
     for r in records:
@@ -91,7 +90,6 @@ def main():
             summ = ex["vlm_summary"][:250].replace("\n", " ")
             print(f"  VLM:     {summ}{'...' if len(ex['vlm_summary']) > 250 else ''}")
 
-    # Write full digest to file
     digest_path = Path("output/images_digest.md")
     with open(digest_path, "w") as f:
         f.write(f"# Image Digest — {len(records)} figures from {len(by_paper)} papers\n\n")

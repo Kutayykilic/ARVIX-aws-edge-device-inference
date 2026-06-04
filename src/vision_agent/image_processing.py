@@ -22,7 +22,6 @@ def resize_image_b64(image_b64: str, max_size: int = 1024) -> str:
     if max(img.size) <= max_size:
         return image_b64
 
-    # Resize maintaining aspect ratio
     img.thumbnail((max_size, max_size), Image.LANCZOS)
     buffer = io.BytesIO()
     img.save(buffer, format="PNG")
@@ -43,8 +42,6 @@ def save_image_to_disk(
     paper_dir = Path(output_dir) / paper_id
     paper_dir.mkdir(parents=True, exist_ok=True)
 
-    # Extract figure name from image_id (e.g., "2301.12345_fig_3" -> "fig_3")
-    # Paper IDs contain dots (e.g. "2301.12345"), so split from the right for "fig_N"
     parts = image_id.rsplit("_fig_", 1)
     fig_name = f"fig_{parts[1]}" if len(parts) == 2 else image_id
     image_path = paper_dir / f"{fig_name}.png"

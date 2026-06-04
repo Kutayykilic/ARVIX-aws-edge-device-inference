@@ -41,24 +41,19 @@ def process_paper(msg_data: dict, producer) -> bool:
             f"{paper.title[:60]}..."
         )
 
-        # Step 1: Download PDF
         pdf_bytes = download_pdf(paper.pdf_url)
         logger.info(f"[{paper.trace_id}] Step 1/4: PDF downloaded ({len(pdf_bytes)} bytes)")
 
-        # Step 2: Extract images
         raw_images = extract_images(pdf_bytes)
         logger.info(f"[{paper.trace_id}] Step 2/4: Extracted {len(raw_images)} images")
 
-        # Step 3: Extract text blocks
         text_blocks = extract_text_blocks(pdf_bytes)
         logger.info(f"[{paper.trace_id}] Step 3/4: Extracted {len(text_blocks)} text blocks")
 
-        # Step 4a: Associate captions with images and route to visual-assets
         captioned_images = associate_captions(raw_images, text_blocks)
         for idx, (img, figure_label, caption) in enumerate(captioned_images):
             image_id = f"{paper.paper_id}_fig_{idx + 1}"
 
-            # Save image to disk for debugging
             save_image_to_disk(
                 img["image_b64"], paper.paper_id, image_id
             )
@@ -82,7 +77,6 @@ def process_paper(msg_data: dict, producer) -> bool:
                 value=asset_msg,
             )
 
-        # Step 4b: Route text blocks to text-blocks topic
         for block in text_blocks:
             block_id = f"{paper.paper_id}_sec_{block['block_index']}"
             text_msg = TextBlockMessage(

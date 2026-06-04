@@ -54,25 +54,21 @@ def query(request: QueryRequest):
     """
     logger.info(f"Query received: {request.question[:100]}")
 
-    # Step 1: Retrieve
     results = retrieve(request.question, top_k=request.top_k)
     logger.info(
         f"Step 1/4: Retrieved {len(results['text_results'])} text chunks, "
         f"{len(results['visual_results'])} visual summaries"
     )
 
-    # Step 2: Verify citations
     verified_ids = verify_arxiv_ids(results["all_paper_ids"])
     logger.info(f"Step 2/4: Verified {sum(verified_ids.values())} arXiv IDs")
 
-    # Step 3: Build answer and sources
     sources = build_citations(
         results["text_results"],
         results["visual_results"],
         verified_ids,
     )
 
-    # Build a synthesized answer from the top results
     answer_parts = []
     for source in sources[:5]:
         if source["type"] == "text":
@@ -89,12 +85,10 @@ def query(request: QueryRequest):
     answer = "\n\n".join(answer_parts) if answer_parts else "No relevant results found."
     logger.info(f"Step 3/4: Built answer from {len(answer_parts)} sources")
 
-    # Step 4: Evaluate
     contexts = [s["content"] for s in sources]
     evaluation = evaluate_response(request.question, answer, contexts)
     logger.info(f"Step 4/4: Evaluation complete")
 
-    # Generate warnings
     warnings = []
     if evaluation.get("faithfulness", 1.0) < 0.5:
         warnings.append(

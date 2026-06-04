@@ -37,10 +37,9 @@ OAI_BASE = "http://export.arxiv.org/oai2"
 ARXIV_NS = "{http://arxiv.org/OAI/arXivRaw/}"
 OAI_NS = "{http://www.openarchives.org/OAI/2.0/}"
 
-# arXiv rate limit: be respectful
-METADATA_DELAY = 1.0       # seconds between OAI requests
-PDF_DELAY = 0.5            # seconds between PDF downloads per worker
-MAX_WORKERS = 4            # parallel download threads
+METADATA_DELAY = 1.0
+PDF_DELAY = 0.5
+MAX_WORKERS = 4
 RETRY_ATTEMPTS = 3
 RETRY_DELAY = 5
 
@@ -56,7 +55,6 @@ def harvest_metadata(categories, max_papers, output_dir):
     metadata_file = output_dir / "metadata.jsonl"
     papers = []
 
-    # Load existing metadata for resume
     if metadata_file.exists():
         with open(metadata_file) as f:
             for line in f:
@@ -66,9 +64,8 @@ def harvest_metadata(categories, max_papers, output_dir):
             return papers[:max_papers]
 
     seen_ids = {p["paper_id"] for p in papers}
-    target_cats = set(categories)  # e.g. {"cs.CV", "cs.AI"}
+    target_cats = set(categories)
 
-    # OAI sets are top-level: "cs", "math", etc. Deduplicate.
     oai_sets = sorted({cat.split(".")[0] for cat in categories})
 
     for oai_set in oai_sets:
@@ -99,13 +96,11 @@ def harvest_metadata(categories, max_papers, output_dir):
 
                 root = ET.fromstring(xml_data)
 
-                # Check for errors
                 error = root.find(f"{OAI_NS}error")
                 if error is not None:
                     logger.warning(f"  OAI error: {error.text}")
                     break
 
-                # Parse records
                 list_records = root.find(f"{OAI_NS}ListRecords")
                 if list_records is None:
                     logger.warning("  No ListRecords found")
@@ -140,7 +135,6 @@ def harvest_metadata(categories, max_papers, output_dir):
                     cats_elem = arxiv_raw.find(f"{ARXIV_NS}categories")
                     cats = cats_elem.text.strip() if cats_elem is not None else ""
 
-                    # Filter: paper must have at least one target category
                     paper_cats = set(cats.split())
                     if not paper_cats.intersection(target_cats):
                         continue
@@ -157,7 +151,6 @@ def harvest_metadata(categories, max_papers, output_dir):
 
                 logger.info(f"  Batch {batch}: {new_in_batch} new papers from {len(records)} records")
 
-                # Check for resumption token
                 token_elem = list_records.find(f"{OAI_NS}resumptionToken")
                 if token_elem is not None and token_elem.text:
                     resumption_token = token_elem.text.strip()
@@ -180,7 +173,6 @@ def harvest_metadata(categories, max_papers, output_dir):
                 logger.error(f"  Error fetching metadata: {e}")
                 time.sleep(10)
 
-    # Save metadata
     with open(metadata_file, "w") as f:
         for paper in papers:
             f.write(json.dumps(paper) + "\n")
@@ -192,13 +184,11 @@ def harvest_metadata(categories, max_papers, output_dir):
 def download_pdf(paper, output_dir, worker_id=0):
     """Download a single PDF. Returns (paper_id, success, size_bytes)."""
     paper_id = paper["paper_id"]
-    # Handle old-style IDs (e.g., "hep-ph/0001234") and new (e.g., "2301.12345")
     safe_name = paper_id.replace("/", "_")
     pdf_path = output_dir / f"{safe_name}.pdf"
 
-    # Skip if already downloaded
     if pdf_path.exists() and pdf_path.stat().st_size > 1000:
-        return (paper_id, True, pdf_path.stat().st_size, True)  # skipped
+        return (paper_id, True, pdf_path.stat().st_size, True)
 
     for attempt in range(RETRY_ATTEMPTS):
         try:
@@ -213,7 +203,7 @@ def download_pdf(paper, output_dir, worker_id=0):
                 return (paper_id, False, 0, False)
 
             pdf_path.write_bytes(data)
-            time.sleep(PDF_DELAY)  # Rate limit
+            time.sleep(PDF_DELAY)
             return (paper_id, True, len(data), False)
 
         except urllib.error.HTTPError as e:
@@ -248,7 +238,6 @@ def bulk_download(papers, output_dir, max_workers=MAX_WORKERS):
     total_bytes = 0
     start_time = time.time()
 
-    # Count already-downloaded
     for p in papers:
         safe_name = p["paper_id"].replace("/", "_")
         pdf_path = pdf_dir / f"{safe_name}.pdf"
@@ -291,7 +280,6 @@ def bulk_download(papers, output_dir, max_workers=MAX_WORKERS):
                     f"{gb:.2f} GB | {rate:.1f} papers/sec | ETA: {eta_remaining:.1f}h"
                 )
 
-                # Save progress
                 progress = {
                     "total": total,
                     "downloaded": downloaded + skipped,
@@ -343,14 +331,12 @@ def main():
     logger.info(f"  Output: {output_dir}")
     logger.info("=" * 60)
 
-    # Step 1: Harvest metadata
     papers = harvest_metadata(args.categories, args.max_papers, output_dir)
 
     if args.metadata_only:
         logger.info("Metadata-only mode, skipping PDF downloads")
         return
 
-    # Step 2: Download PDFs
     result = bulk_download(papers, output_dir, max_workers=args.workers)
 
     logger.info(f"\nDataset ready at: {output_dir}")

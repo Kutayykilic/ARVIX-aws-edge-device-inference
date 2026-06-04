@@ -16,7 +16,6 @@ def setup_logging(agent_name: str, level: int = logging.INFO) -> logging.Logger:
     logger = logging.getLogger(f"rag.{agent_name}")
     logger.setLevel(level)
 
-    # Clear existing handlers
     logger.handlers.clear()
 
     formatter = logging.Formatter(
@@ -24,12 +23,10 @@ def setup_logging(agent_name: str, level: int = logging.INFO) -> logging.Logger:
         datefmt="%Y-%m-%d %H:%M:%S",
     )
 
-    # Console handler
     console = logging.StreamHandler(sys.stdout)
     console.setFormatter(formatter)
     logger.addHandler(console)
 
-    # File handler
     file_handler = logging.FileHandler(log_dir / f"{agent_name}.log")
     file_handler.setFormatter(formatter)
     logger.addHandler(file_handler)

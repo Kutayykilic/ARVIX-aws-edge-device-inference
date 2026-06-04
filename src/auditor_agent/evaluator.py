@@ -51,7 +51,6 @@ def _heuristic_evaluation(
     contexts: list[str],
 ) -> dict:
     """Simple heuristic evaluation when RAGAS is not available."""
-    # Faithfulness: what fraction of answer sentences appear grounded in context
     combined_context = " ".join(contexts).lower()
     answer_words = set(answer.lower().split())
     context_words = set(combined_context.split())
@@ -62,7 +61,6 @@ def _heuristic_evaluation(
     overlap = len(answer_words & context_words) / len(answer_words)
     faithfulness_score = min(overlap * 1.5, 1.0)
 
-    # Answer relevancy: keyword overlap between question and answer
     question_words = set(question.lower().split()) - {"what", "how", "is", "the", "a", "an", "of", "in", "for", "to"}
     if question_words:
         relevancy = len(question_words & answer_words) / len(question_words)

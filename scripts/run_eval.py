@@ -31,7 +31,6 @@ logger = setup_logging("eval")
 
 
 def cosine(a, b):
-    # Vectors are already normalized from sentence-transformers.
     return float(sum(x * y for x, y in zip(a, b)))
 
 
@@ -72,7 +71,6 @@ def main():
         qa = qa[: args.limit]
     logger.info(f"Loaded {len(qa)} questions")
 
-    # Batch-embed gold answers up front (fast).
     gold_vecs = embed_texts([q["answer"] for q in qa])
 
     results = []
@@ -153,7 +151,6 @@ def main():
         "elapsed_seconds": round(time.time() - t0, 1),
         "per_paper_breakdown": {},
     }
-    # Per-paper breakdown
     by_paper = {}
     for r in results:
         by_paper.setdefault(r["paper_id"], []).append(r)

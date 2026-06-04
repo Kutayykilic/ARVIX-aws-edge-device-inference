@@ -50,7 +50,7 @@ class TextBlockMessage(BaseModel):
 
 class VisualSummaryRecord(BaseModel):
     """Record stored in Milvus visual_summaries collection."""
-    id: str  # = image_id
+    id: str
     paper_id: str
     figure_label: str
     caption: str
@@ -63,7 +63,7 @@ class VisualSummaryRecord(BaseModel):
 
 class TextChunkRecord(BaseModel):
     """Record stored in Milvus text_chunks collection."""
-    id: str  # = {paper_id}_chunk_{N}
+    id: str
     paper_id: str
     chunk_text: str
     section_title: str

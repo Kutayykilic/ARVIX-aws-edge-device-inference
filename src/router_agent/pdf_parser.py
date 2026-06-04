@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 from typing import Optional
 
-import fitz  # PyMuPDF
+import fitz
 import requests
 from PIL import Image
 
@@ -49,15 +49,12 @@ def extract_images(pdf_bytes: bytes, min_size: int = 100) -> list[dict]:
             try:
                 pix = fitz.Pixmap(doc, xref)
 
-                # Skip very small images (icons, bullets, etc.)
                 if pix.width < min_size or pix.height < min_size:
                     continue
 
-                # Convert CMYK to RGB if needed
                 if pix.n > 4:
                     pix = fitz.Pixmap(fitz.csRGB, pix)
 
-                # Convert to PNG bytes
                 img_data = pix.tobytes("png")
                 img_b64 = base64.b64encode(img_data).decode("utf-8")
 
@@ -98,7 +95,7 @@ def extract_text_blocks(pdf_bytes: bytes) -> list[dict]:
         page_dict = page.get_text("dict")
 
         for block in page_dict.get("blocks", []):
-            if block["type"] != 0:  # text blocks only
+            if block["type"] != 0:
                 continue
 
             text_parts = []
@@ -113,7 +110,6 @@ def extract_text_blocks(pdf_bytes: bytes) -> list[dict]:
             if not text or len(text) < 10:
                 continue
 
-            # Detect section headers by font size (>= 12pt typically)
             if max_font_size >= 12 and len(text) < 200:
                 current_section = text
 
@@ -138,7 +134,6 @@ def associate_captions(
 
     Returns list of (image, figure_label, caption) tuples.
     """
-    # Find caption blocks
     fig_pattern = re.compile(
         r"^(Fig(?:ure)?\.?\s*\d+[a-z]?)\s*[:\.]?\s*(.*)",
         re.IGNORECASE | re.DOTALL,
@@ -156,7 +151,6 @@ def associate_captions(
                 "caption": match.group(2).strip() if match.group(2) else block["text"],
             })
 
-    # Associate each image with the nearest caption on the same page
     results = []
     fig_counter = 0
     for img in images:

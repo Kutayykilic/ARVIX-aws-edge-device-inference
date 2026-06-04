@@ -21,17 +21,15 @@ class TestChunking:
 
     def test_multiple_chunks_with_overlap(self):
         """Long text should be split with overlap."""
-        text = "word " * 200  # 1000 chars
+        text = "word " * 200
         result = chunk_text(
             text, paper_id="test", chunk_size=200, overlap=50, min_chunk_size=10
         )
         assert len(result) > 1
 
-        # Verify overlap: end of chunk N should overlap with start of chunk N+1
         for i in range(len(result) - 1):
             chunk_end = result[i]["chunk_text"][-50:]
             chunk_start = result[i + 1]["chunk_text"][:50]
-            # There should be some overlap (not necessarily exact due to boundary seeking)
 
     def test_metadata_preservation(self):
         """Chunks should preserve metadata from the source block."""
@@ -54,17 +52,13 @@ class TestChunking:
             "Second sentence about transformers. "
             "Third sentence about attention mechanisms. "
             "Fourth sentence about self-attention. "
-        ) * 5  # Make it long enough to need chunking
+        ) * 5
 
         result = chunk_text(text, paper_id="test", chunk_size=150, overlap=30)
 
-        # Chunks should end at or near sentence boundaries
         for chunk in result:
             chunk_text_val = chunk["chunk_text"]
-            # Most chunks should end with a period (sentence boundary)
-            # (last chunk may not)
             if chunk != result[-1]:
-                # At least check it doesn't split mid-word commonly
                 assert not chunk_text_val.endswith(" abou")
 
     def test_chunk_index_sequential(self):

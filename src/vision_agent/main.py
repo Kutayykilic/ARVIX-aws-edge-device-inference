@@ -50,19 +50,16 @@ def process_message(msg_data: dict, collection, text_producer) -> bool:
 
         settings = get_settings()
 
-        # Step 1: Save raw image to disk for debugging
         save_image_to_disk(
             asset.image_b64, asset.paper_id, asset.image_id
         )
         logger.info(f"[{asset.trace_id}] Step 1/5: Image saved to disk")
 
-        # Step 2: Resize if needed
         processed_b64 = resize_image_b64(
             asset.image_b64, settings.vision.max_image_size
         )
         logger.info(f"[{asset.trace_id}] Step 2/5: Image preprocessed")
 
-        # Step 3: Call Pixtral for analysis
         analysis = analyze_image(
             processed_b64, caption=asset.caption, settings=settings.vision
         )
@@ -71,11 +68,9 @@ def process_message(msg_data: dict, collection, text_producer) -> bool:
             f"(type={analysis['diagram_type']}, {analysis['inference_time_seconds']}s)"
         )
 
-        # Step 4: Embed the summary text
         embedding = embed_text(analysis["summary"])
         logger.info(f"[{asset.trace_id}] Step 4/5: Summary embedded (dim={len(embedding)})")
 
-        # Step 5a: Store in Milvus (truncate fields to fit Milvus schema limits)
         record = VisualSummaryRecord(
             id=asset.image_id,
             paper_id=asset.paper_id,
@@ -89,7 +84,6 @@ def process_message(msg_data: dict, collection, text_producer) -> bool:
         insert_visual_summary(collection, record.model_dump())
         logger.info(f"[{asset.trace_id}] Step 5/5: Stored in Milvus")
 
-        # Step 5b: Write sidecar JSON for debugging
         save_summary_sidecar(
             paper_id=asset.paper_id,
             image_id=asset.image_id,
@@ -102,8 +96,6 @@ def process_message(msg_data: dict, collection, text_producer) -> bool:
             trace_id=asset.trace_id,
         )
 
-        # Step 6: Feed the image summary back into the text pipeline so it becomes
-        # part of the unified searchable corpus (not just visual_summaries)
         combined_text = (
             f"[{asset.figure_label} - {analysis['diagram_type']}] "
             f"Caption: {asset.caption}\n"
@@ -155,11 +147,9 @@ def main():
     logger.info(f"  Output dir: {settings.output.images_dir}")
     logger.info("=" * 60)
 
-    # Connect to Milvus and ensure collection exists
     collection = create_visual_summaries_collection()
     logger.info("Milvus collection ready")
 
-    # Create Kafka consumer + producer (producer feeds summaries back to text-blocks)
     consumer = create_consumer(
         topic=settings.kafka.topic_visual_assets,
         group_id="vision-agent-group",
@@ -179,11 +169,9 @@ def main():
                 success = process_message(record.value, collection, text_producer)
                 if success:
                     processed += 1
-                    # Only commit on success — failed messages get retried
                     consumer.commit()
                 else:
                     failed += 1
-                    # Still commit to avoid infinite retry on permanently broken messages
                     consumer.commit()
 
                 logger.info(f"Stats: processed={processed}, failed={failed}")

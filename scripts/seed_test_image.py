@@ -19,7 +19,6 @@ def create_test_diagram() -> str:
     img = Image.new("RGB", (800, 400), "white")
     draw = ImageDraw.Draw(img)
 
-    # Draw boxes representing a neural network
     boxes = [
         (50, 150, 180, 250, "Input"),
         (230, 100, 360, 200, "Encoder"),
@@ -30,12 +29,10 @@ def create_test_diagram() -> str:
 
     for x1, y1, x2, y2, label in boxes:
         draw.rectangle([x1, y1, x2, y2], outline="black", width=2)
-        # Center text in box
         text_x = x1 + (x2 - x1) // 2 - len(label) * 3
         text_y = y1 + (y2 - y1) // 2 - 5
         draw.text((text_x, text_y), label, fill="black")
 
-    # Draw arrows
     arrows = [(180, 200, 230, 150), (180, 200, 230, 270), (360, 150, 410, 200),
               (360, 270, 410, 200), (540, 200, 590, 200)]
     for x1, y1, x2, y2 in arrows:

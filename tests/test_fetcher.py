@@ -50,7 +50,7 @@ class TestArxivClient:
         assert "Test Author" in paper.authors
         assert "cs.CV" in paper.categories
         assert paper.pdf_url == "https://arxiv.org/pdf/2301.12345v1.pdf"
-        assert paper.trace_id  # should be auto-generated
+        assert paper.trace_id
 
 
 class TestRawPaperSchema:
@@ -70,14 +70,13 @@ class TestRawPaperSchema:
             published_date="2023-01-01",
             pdf_url="https://arxiv.org/pdf/test.pdf",
         )
-        assert msg.trace_id  # auto-generated UUID
-        assert msg.fetched_at  # auto-generated timestamp
+        assert msg.trace_id
+        assert msg.fetched_at
 
     def test_serialization(self, sample_paper_data):
         msg = RawPaperMessage(**sample_paper_data)
         data = msg.model_dump()
         assert isinstance(data, dict)
         assert data["paper_id"] == "2301.12345"
-        # Should round-trip
         msg2 = RawPaperMessage(**data)
         assert msg2.paper_id == msg.paper_id

@@ -28,7 +28,6 @@ from src.data_eng_agent.chunking import chunk_text
 logger = setup_logging("data_eng")
 
 
-# Kafka message schema
 TEXT_BLOCK_SCHEMA = StructType([
     StructField("trace_id", StringType()),
     StructField("paper_id", StringType()),
@@ -68,11 +67,9 @@ def process_batch(batch_df, batch_id):
 
     logger.info(f"Batch {batch_id}: Generated {len(all_chunks)} chunks, embedding...")
 
-    # Generate embeddings in batch
     texts = [c["chunk_text"] for c in all_chunks]
     embeddings = embed_texts(texts)
 
-    # Prepare Milvus records
     from datetime import datetime
     now = int(datetime.utcnow().timestamp())
 
@@ -89,7 +86,6 @@ def process_batch(batch_df, batch_id):
             "created_at": now,
         })
 
-    # Insert into Milvus
     collection = create_text_chunks_collection()
     insert_text_chunks(collection, records)
 
@@ -117,7 +113,6 @@ def main():
     spark.sparkContext.setLogLevel("WARN")
     logger.info("Spark session created")
 
-    # Read from Kafka
     kafka_df = (
         spark.readStream
         .format("kafka")
@@ -128,7 +123,6 @@ def main():
         .load()
     )
 
-    # Parse JSON messages
     parsed_df = (
         kafka_df
         .selectExpr("CAST(value AS STRING) as json_str")
@@ -136,7 +130,6 @@ def main():
         .select("data.*")
     )
 
-    # Process each micro-batch
     query = (
         parsed_df.writeStream
         .foreachBatch(process_batch)

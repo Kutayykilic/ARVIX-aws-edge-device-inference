@@ -3,7 +3,6 @@
 import os
 import pytest
 
-# Use localhost for tests (not Docker service names)
 os.environ.setdefault("KAFKA_BOOTSTRAP_SERVERS", "localhost:29092")
 os.environ.setdefault("MILVUS_HOST", "localhost")
 os.environ.setdefault("MILVUS_PORT", "19530")
@@ -31,7 +30,6 @@ def sample_paper_data():
 def sample_visual_asset():
     """A minimal base64 PNG (1x1 red pixel)."""
     import base64
-    # 1x1 red PNG
     png_bytes = (
         b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01'
         b'\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00'
