@@ -1,0 +1,35 @@
+# --- Large data / generated artifacts (NOT for git) ---
+data/
+output/
+logs/
+
+# --- Secrets & local config ---
+.env
+*.pem
+*.key
+aws/rag-demo-key
+aws/rag-demo-key.pub
+aws/.last-instance
+aws/launch.log
+
+# --- AWS snapshots / large tarballs ---
+aws/snapshot/
+*.tar.gz
+
+# --- Python ---
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# --- Editor / OS / tooling ---
+.claude/
+.idea/
+.vscode/
+.DS_Store

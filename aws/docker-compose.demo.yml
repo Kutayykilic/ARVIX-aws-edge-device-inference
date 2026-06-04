@@ -1,0 +1,88 @@
+version: "3.8"
+
+# Trimmed docker-compose for the AWS demo.
+# Includes ONLY: Milvus stack + auditor. No Kafka, no Spark, no GPU.
+
+services:
+  milvus-etcd:
+    image: quay.io/coreos/etcd:v3.5.5
+    container_name: milvus-etcd
+    environment:
+      ETCD_AUTO_COMPACTION_MODE: revision
+      ETCD_AUTO_COMPACTION_RETENTION: "1000"
+      ETCD_QUOTA_BACKEND_BYTES: "4294967296"
+      ETCD_SNAPSHOT_COUNT: "50000"
+    volumes:
+      - milvus_etcd_data:/etcd
+    command: >
+      etcd
+      -advertise-client-urls=http://127.0.0.1:2379
+      -listen-client-urls=http://0.0.0.0:2379
+      --data-dir=/etcd
+    restart: unless-stopped
+
+  milvus-minio:
+    image: minio/minio:latest
+    container_name: milvus-minio
+    environment:
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+    volumes:
+      - milvus_minio_data:/minio_data
+    command: minio server /minio_data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    restart: unless-stopped
+
+  milvus-standalone:
+    image: milvusdb/milvus:v2.3.4
+    container_name: milvus-standalone
+    command: ["milvus", "run", "standalone"]
+    environment:
+      ETCD_ENDPOINTS: milvus-etcd:2379
+      MINIO_ADDRESS: milvus-minio:9000
+    ports:
+      - "19530:19530"
+      - "9091:9091"
+    depends_on:
+      - milvus-etcd
+      - milvus-minio
+    volumes:
+      - milvus_data:/var/lib/milvus
+    restart: unless-stopped
+
+  auditor-agent:
+    build:
+      context: ..
+      dockerfile: dockerfiles/Dockerfile.agent-base
+    container_name: auditor-agent
+    command: >
+      uvicorn src.auditor_agent.main:app --host 0.0.0.0 --port 8000
+    environment:
+      MILVUS_HOST: milvus-standalone
+      MILVUS_PORT: "19530"
+      PYTHONPATH: /app
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../output:/app/output
+      - ../logs:/app/logs
+    depends_on:
+      - milvus-standalone
+    restart: unless-stopped
+
+volumes:
+  milvus_etcd_data:
+    external: true
+    name: bigdata_project_milvus_etcd_data
+  milvus_minio_data:
+    external: true
+    name: bigdata_project_milvus_minio_data
+  milvus_data:
+    external: true
+    name: bigdata_project_milvus_data

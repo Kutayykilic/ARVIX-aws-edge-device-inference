@@ -1,0 +1,24 @@
+FROM python:3.10-slim
+
+WORKDIR /app
+
+RUN apt-get update || true && apt-get install -y --no-install-recommends \
+    build-essential \
+    ; rm -rf /var/lib/apt/lists/*
+
+COPY pyproject.toml .
+RUN pip install --no-cache-dir --progress-bar off \
+    pydantic pydantic-settings Pillow requests pyyaml pytest httpx
+RUN pip install --no-cache-dir --progress-bar off \
+    kafka-python-ng pymilvus PyMuPDF
+RUN pip install --no-cache-dir --progress-bar off \
+    fastapi uvicorn
+RUN pip install --no-cache-dir --progress-bar off \
+    sentence-transformers
+
+COPY . .
+
+ENV PYTHONPATH=/app
+ENV PYTHONUNBUFFERED=1
+
+CMD ["python", "-m", "pytest", "tests/", "-v", "--tb=short"]

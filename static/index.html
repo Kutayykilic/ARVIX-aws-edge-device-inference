@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>arXiv RAG — Query</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+         background: #0f1115; color: #e6e6e6; margin: 0; padding: 24px; }
+  h1 { margin: 0 0 4px 0; font-size: 22px; }
+  .sub { color: #888; margin-bottom: 24px; font-size: 13px; }
+  .bar { display: flex; gap: 8px; margin-bottom: 24px; }
+  #q { flex: 1; padding: 12px 14px; font-size: 15px; background: #1a1d24;
+       border: 1px solid #2a2f3a; color: #e6e6e6; border-radius: 6px; }
+  #q:focus { outline: none; border-color: #4a8af4; }
+  button { padding: 12px 22px; font-size: 15px; background: #4a8af4; color: white;
+           border: none; border-radius: 6px; cursor: pointer; }
+  button:hover { background: #5a9af8; }
+  button:disabled { background: #2a2f3a; color: #666; cursor: wait; }
+  .topk { padding: 12px; background: #1a1d24; border: 1px solid #2a2f3a;
+          color: #e6e6e6; border-radius: 6px; width: 70px; }
+  .answer { background: #1a1d24; padding: 16px; border-radius: 6px;
+            border-left: 3px solid #4a8af4; white-space: pre-wrap;
+            line-height: 1.5; margin-bottom: 20px; font-size: 14px; }
+  .section-title { font-size: 13px; color: #888; text-transform: uppercase;
+                   letter-spacing: 0.5px; margin: 20px 0 8px 0; }
+  .card { background: #1a1d24; padding: 14px; margin-bottom: 12px;
+          border-radius: 6px; border: 1px solid #2a2f3a; display: flex; gap: 14px; }
+  .card-body { flex: 1; min-width: 0; }
+  .card-img { width: 140px; flex-shrink: 0; }
+  .card-img img { width: 100%; height: auto; border-radius: 4px; background: #0f1115; }
+  .card-meta { font-size: 12px; color: #888; margin-bottom: 6px;
+               display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .paper-id { color: #4a8af4; text-decoration: none; font-family: monospace; }
+  .paper-id:hover { text-decoration: underline; }
+  .type-badge { background: #2a2f3a; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+  .type-badge.visual { background: #3d2d5c; color: #c4b0ff; }
+  .type-badge.text { background: #2d3d2d; color: #b0ffb0; }
+  .score { color: #888; font-family: monospace; }
+  .content { font-size: 14px; line-height: 1.5; color: #d0d0d0; }
+  .content.clamp { max-height: 6em; overflow: hidden; position: relative; }
+  .content.clamp::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2em;
+    background: linear-gradient(to bottom, transparent, #1a1d24);
+  }
+  .warn { background: #3d2a2a; color: #ffb0b0; padding: 10px 14px;
+          margin-bottom: 12px; border-radius: 6px; font-size: 13px; }
+  .loader { color: #888; font-style: italic; }
+  .err { background: #3d2a2a; color: #ffb0b0; padding: 12px; border-radius: 6px; }
+  details summary { color: #4a8af4; cursor: pointer; font-size: 12px; margin-top: 6px; }
+  .samples { margin: 0 0 16px 0; font-size: 12px; color: #888; }
+  .samples a { color: #4a8af4; margin-right: 12px; cursor: pointer;
+               text-decoration: none; border-bottom: 1px dashed #4a8af4; }
+</style>
+</head>
+<body>
+
+<h1>arXiv RAG</h1>
+<div class="sub">Query 1,238+ image summaries and text chunks from arXiv papers. Jetson-local.</div>
+
+<div class="bar">
+  <input id="q" type="text" placeholder="Ask anything — e.g. 'transformer attention mechanism'"
+         value="transformer attention mechanism">
+  <input id="topk" class="topk" type="number" value="5" min="1" max="20" title="top K">
+  <button id="go">Ask</button>
+</div>
+
+<div class="samples">
+  Try:
+  <a data-q="transformer attention mechanism">transformer attention</a>
+  <a data-q="graph neural network for molecular property prediction">graph NN for molecules</a>
+  <a data-q="Hopfield network memory">Hopfield memory</a>
+  <a data-q="image segmentation U-Net architecture">U-Net segmentation</a>
+  <a data-q="reinforcement learning policy gradient">policy gradient</a>
+</div>
+
+<div id="out"></div>
+
+<script>
+const api = "/query";
+const out = document.getElementById("out");
+const qEl = document.getElementById("q");
+const topkEl = document.getElementById("topk");
+const goBtn = document.getElementById("go");
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function thumbUrl(src) {
+  // image_id like "cs/0405051_fig_3" → /images/cs/0405051/fig_3.png
+  if (!src.paper_id || !src.figure_label) return null;
+  // Figure label like "Figure 3" or "Fig. 3" → try fig_N.png guess based on paper
+  // Easier: pull from image_id via API — but we only have figure_label.
+  // So guess fig_<N>.png from figure_label:
+  const m = String(src.figure_label).match(/(\d+)/);
+  if (!m) return null;
+  return `/images/${src.paper_id}/fig_${m[1]}.png`;
+}
+
+function card(s) {
+  const isVisual = s.type === "visual";
+  const thumb = isVisual ? thumbUrl(s) : null;
+  const arxivHref = s.arxiv_url || `https://arxiv.org/abs/${s.paper_id}`;
+  return `
+  <div class="card">
+    ${thumb ? `<div class="card-img"><img src="${esc(thumb)}" onerror="this.parentElement.style.display='none'"></div>` : ''}
+    <div class="card-body">
+      <div class="card-meta">
+        <a class="paper-id" href="${esc(arxivHref)}" target="_blank">${esc(s.paper_id)}</a>
+        <span class="type-badge ${isVisual ? 'visual' : 'text'}">${isVisual ? s.figure_label + ' · ' + s.diagram_type : 'text'}</span>
+        <span class="score">score ${Number(s.score).toFixed(3)}</span>
+        ${s.verified ? '<span style="color:#80ff80">✓ verified</span>' : ''}
+      </div>
+      ${s.title ? `<div style="font-size:13px;color:#cfcfcf;margin-bottom:6px">${esc(s.title)}</div>` : ''}
+      <div class="content">${esc(s.content)}</div>
+      ${isVisual && s.figure_label ? `<details><summary>section: ${esc(s.figure_label)}</summary></details>` : ''}
+    </div>
+  </div>`;
+}
+
+async function ask() {
+  const question = qEl.value.trim();
+  if (!question) return;
+  goBtn.disabled = true;
+  out.innerHTML = `<div class="loader">searching…</div>`;
+  try {
+    const res = await fetch(api, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ question, top_k: Number(topkEl.value) || 5 }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    const visualSources = (data.sources || []).filter(s => s.type === "visual");
+    const textSources = (data.sources || []).filter(s => s.type === "text");
+    const warnings = (data.warnings || []).map(w => `<div class="warn">${esc(w)}</div>`).join("");
+    const ev = data.evaluation || {};
+    const evalLine = Object.keys(ev).length
+      ? `<div class="sub">eval: faithfulness=${Number(ev.faithfulness ?? 0).toFixed(2)}, relevance=${Number(ev.answer_relevancy ?? 0).toFixed(2)}</div>`
+      : "";
+
+    out.innerHTML = `
+      ${warnings}
+      <div class="section-title">Answer</div>
+      <div class="answer">${esc(data.answer || "No answer.")}</div>
+      ${evalLine}
+      ${visualSources.length ? `<div class="section-title">Visual sources (${visualSources.length})</div>${visualSources.map(card).join("")}` : ""}
+      ${textSources.length ? `<div class="section-title">Text sources (${textSources.length})</div>${textSources.map(card).join("")}` : ""}
+    `;
+  } catch (e) {
+    out.innerHTML = `<div class="err">Query failed: ${esc(e.message)}</div>`;
+  } finally {
+    goBtn.disabled = false;
+  }
+}
+
+goBtn.onclick = ask;
+qEl.addEventListener("keydown", e => { if (e.key === "Enter") ask(); });
+document.querySelectorAll(".samples a").forEach(a => {
+  a.onclick = () => { qEl.value = a.dataset.q; ask(); };
+});
+</script>
+</body>
+</html>

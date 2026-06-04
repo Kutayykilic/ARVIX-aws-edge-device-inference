@@ -1,0 +1,56 @@
+kafka:
+  bootstrap_servers: "kafka:9092"
+  topics:
+    raw_papers: "raw-papers"
+    visual_assets: "visual-assets"
+    text_blocks: "text-blocks"
+  consumer:
+    auto_offset_reset: "earliest"
+    enable_auto_commit: false
+    max_poll_records: 10
+  producer:
+    max_request_size: 5242880  # 5MB for images
+
+milvus:
+  host: "milvus-standalone"
+  port: 19530
+  collections:
+    visual_summaries:
+      name: "visual_summaries"
+      dim: 384
+      index_type: "IVF_FLAT"
+      metric_type: "COSINE"
+      nlist: 128
+    text_chunks:
+      name: "text_chunks"
+      dim: 384
+      index_type: "IVF_FLAT"
+      metric_type: "COSINE"
+      nlist: 256
+
+vision:
+  server_url: "http://vision-server:8090"
+  model: "pixtral-12b-Q4_K_M"
+  max_image_size: 1024  # resize images larger than this
+  request_timeout: 120  # seconds
+
+embeddings:
+  model: "all-MiniLM-L6-v2"
+  dim: 384
+  batch_size: 32
+
+chunking:
+  chunk_size: 512
+  overlap: 64
+  min_chunk_size: 50
+
+arxiv:
+  categories:
+    - "cs.CV"
+    - "cs.AI"
+  max_results: 10
+  poll_interval_minutes: 30
+
+output:
+  images_dir: "./output/images"
+  logs_dir: "./logs"

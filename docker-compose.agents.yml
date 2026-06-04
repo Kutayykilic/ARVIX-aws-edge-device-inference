@@ -1,0 +1,96 @@
+version: "3.8"
+
+services:
+  fetcher-agent:
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.agent-base
+    container_name: fetcher-agent
+    command: python -m src.fetcher_agent.main
+    env_file: .env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    volumes:
+      - ./output:/app/output
+      - ./logs:/app/logs
+    depends_on:
+      - kafka
+    restart: unless-stopped
+
+  router-agent:
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.agent-base
+    container_name: router-agent
+    command: python -m src.router_agent.main
+    env_file: .env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    volumes:
+      - ./output:/app/output
+      - ./logs:/app/logs
+    depends_on:
+      - kafka
+    restart: unless-stopped
+
+  vision-agent:
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.agent-base
+    container_name: vision-agent
+    command: python -m src.vision_agent.main
+    env_file: .env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      VISION_SERVER_URL: http://vision-server:8080
+      MILVUS_HOST: milvus-standalone
+    volumes:
+      - ./output:/app/output
+      - ./logs:/app/logs
+    depends_on:
+      - kafka
+      - vision-server
+      - milvus-standalone
+    restart: unless-stopped
+
+  data-eng-agent:
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.spark-agent
+    container_name: data-eng-agent
+    command: >
+      spark-submit
+      --master spark://spark-master:7077
+      --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0
+      /app/src/data_eng_agent/main.py
+    env_file: .env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      MILVUS_HOST: milvus-standalone
+    volumes:
+      - ./output:/app/output
+      - ./logs:/app/logs
+    depends_on:
+      - kafka
+      - spark-master
+      - spark-worker
+      - milvus-standalone
+    restart: unless-stopped
+
+  auditor-agent:
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.agent-base
+    container_name: auditor-agent
+    command: uvicorn src.auditor_agent.main:app --host 0.0.0.0 --port 8000
+    env_file: .env
+    environment:
+      MILVUS_HOST: milvus-standalone
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./output:/app/output
+      - ./logs:/app/logs
+    depends_on:
+      - milvus-standalone
+    restart: unless-stopped
