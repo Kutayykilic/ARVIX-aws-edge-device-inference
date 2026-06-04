@@ -44,14 +44,7 @@ def health():
 
 @app.post("/query", response_model=QueryResponse)
 def query(request: QueryRequest):
-    """Query the RAG system.
-
-    1. Retrieve relevant text chunks and diagram summaries from Milvus
-    2. Verify arXiv citations
-    3. Build answer from retrieved context
-    4. Run RAGAS evaluation
-    5. Return answer with sources and quality scores
-    """
+    """Answer a query: retrieve context, verify citations, build the answer, and score it."""
     logger.info(f"Query received: {request.question[:100]}")
 
     results = retrieve(request.question, top_k=request.top_k)

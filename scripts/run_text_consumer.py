@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Simple text consumer: Kafka text-blocks → chunking → embedding → Milvus.
-
-This is a lightweight alternative to the Spark-based Data Engineering Agent.
-Same logic, no Spark overhead — good for single-node development/testing.
-"""
+"""Lightweight text consumer: Kafka text-blocks -> chunk -> embed -> Milvus."""
 
 import signal
 import sys

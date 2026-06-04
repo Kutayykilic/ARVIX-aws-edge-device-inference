@@ -1,16 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate the RAG system against a Q&A dataset.
-
-For each question:
-  1. POST to the Auditor /query endpoint
-  2. Check: did the ground-truth paper_id appear in top-K sources? (Recall@K)
-  3. Compute cosine similarity between the system's answer and the
-     ground-truth answer using the local sentence-transformers.
-  4. Compute token-overlap F1 as a simple lexical baseline.
-
-Aggregates and prints metrics, writes a per-question JSONL to
-data/eval_results.jsonl and a summary to data/eval_summary.json.
-"""
+"""Evaluate the RAG system against a Q&A dataset (Recall@K, cosine, token-F1)."""
 
 import argparse
 import json

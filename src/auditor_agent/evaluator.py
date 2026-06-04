@@ -11,11 +11,7 @@ def evaluate_response(
     answer: str,
     contexts: list[str],
 ) -> dict:
-    """Run RAGAS evaluation metrics on a RAG response.
-
-    Returns dict with faithfulness, answer_relevancy, and context_relevancy scores.
-    Falls back to heuristic scoring if RAGAS is not available.
-    """
+    """Run RAGAS metrics on a RAG response, falling back to heuristics if unavailable."""
     try:
         from ragas.metrics import faithfulness, answer_relevancy
         from ragas import evaluate

@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Replay all image sidecar JSONs into the visual_summaries Milvus collection.
-
-Used to rebuild visual_summaries after a Milvus wipe. The sidecar JSONs in
-output/images/ are the source of truth — they were written as each image was
-processed by the vision agent.
-"""
+"""Replay image sidecar JSONs into the visual_summaries Milvus collection."""
 
 import json
 import sys

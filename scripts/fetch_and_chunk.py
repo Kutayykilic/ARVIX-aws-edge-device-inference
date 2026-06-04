@@ -1,15 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone job: fetch latest arXiv papers and ingest text chunks into Milvus.
-
-Bypasses Kafka/Spark/Router for a simpler, direct pipeline when all you want
-is text content. Images are NOT processed here.
-
-Usage:
-    python scripts/fetch_and_chunk.py \\
-        --categories cs.CV cs.AI \\
-        --max-results 50 \\
-        --since-days 30
-"""
+"""Fetch latest arXiv papers and ingest text chunks into Milvus (no images, no Kafka)."""
 
 import argparse
 import sys

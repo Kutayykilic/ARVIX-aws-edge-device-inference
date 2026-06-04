@@ -1,15 +1,5 @@
 #!/usr/bin/env python3
-"""Bulk-chunk all PDFs into Milvus text_chunks. Split-aware for parallelism.
-
-Usage:
-    # Process papers at metadata indices [start, end)
-    python scripts/bulk_chunk_all.py --start 0 --end 10000
-
-Run 3 in parallel for ~3x speedup.
-
-Idempotent-ish: uses a bulk-prefix ID so it won't clobber live-pipeline data.
-Prints per-100-paper progress to stdout.
-"""
+"""Bulk-chunk all PDFs into Milvus text_chunks; split-aware for parallel runs."""
 
 import argparse
 import json

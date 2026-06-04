@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-"""Import Parquet shards (text_chunks vectors from AWS run) into local Milvus.
-
-Usage:
-    python scripts/import_from_parquet.py --src s3://kutay97-rag-pdfs-2026/parquet/
-    python scripts/import_from_parquet.py --src /tmp/parquet/
-
-Either an S3 prefix (auto-downloads) or a local dir of .parquet shards.
-Each shard must have columns: id, paper_id, chunk_text, section_title,
-chunk_index, embedding, page_number, created_at.
-"""
+"""Import Parquet shards of text_chunks vectors into local Milvus."""
 
 import argparse
 import subprocess

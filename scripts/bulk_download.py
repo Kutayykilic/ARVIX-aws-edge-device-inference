@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-"""Bulk download arXiv papers (PDFs) for cs.CV and cs.AI.
-
-Uses arXiv OAI-PMH to harvest metadata, then downloads PDFs in parallel
-with respectful rate limiting.
-
-Target: ~40-50 GB of PDFs (~10,000-15,000 papers).
-
-Usage:
-    python3 scripts/bulk_download.py --output-dir ./data/pdfs --max-papers 15000
-"""
+"""Bulk-download arXiv cs.CV/cs.AI PDFs via OAI-PMH with rate-limited parallel fetches."""
 
 import argparse
 import json
@@ -45,13 +36,7 @@ RETRY_DELAY = 5
 
 
 def harvest_metadata(categories, max_papers, output_dir):
-    """Harvest paper metadata via OAI-PMH for given categories.
-
-    arXiv OAI sets use the parent (e.g. 'cs') — we filter by subcategory
-    (cs.CV, cs.AI) from the record metadata.
-
-    Returns list of dicts with paper_id, title, categories, pdf_url.
-    """
+    """Harvest paper metadata via OAI-PMH for the given categories."""
     metadata_file = output_dir / "metadata.jsonl"
     papers = []
 

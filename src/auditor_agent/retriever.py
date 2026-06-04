@@ -16,11 +16,7 @@ logger = logging.getLogger(__name__)
 
 
 def retrieve(question: str, top_k: int = 5) -> dict:
-    """Retrieve relevant text chunks and visual summaries for a question.
-
-    Returns:
-        dict with keys: text_results, visual_results, all_paper_ids
-    """
+    """Retrieve relevant text chunks and visual summaries for a question."""
     connect()
     query_embedding = embed_text(question)
 

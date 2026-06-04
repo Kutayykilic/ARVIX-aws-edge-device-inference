@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""Export Milvus text_chunks collection to Parquet shards on S3.
-
-Runs on the Milvus EC2 host. Iterates the collection in shards of SHARD_ROWS
-rows each, writes one .parquet per shard, syncs to S3.
-
-Usage:
-    MILVUS_HOST=localhost python3 export_to_parquet.py \
-        --bucket kutay97-rag-pdfs-2026 --prefix parquet
-"""
+"""Export the Milvus text_chunks collection to Parquet shards on S3."""
 
 import argparse
 import os

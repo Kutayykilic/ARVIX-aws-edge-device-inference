@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""Direct text-chunk ingest for eval papers. Bypasses Kafka — reads PDFs from
-disk, chunks, embeds, inserts into Milvus text_chunks collection. Used to
-avoid waiting for the huge Kafka backlog to drain before eval runs."""
+"""Direct (no-Kafka) text-chunk ingest for eval papers into Milvus text_chunks."""
 
 import json
 import sys

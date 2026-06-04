@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Ingest locally-downloaded arXiv dataset into the pipeline via Kafka.
-
-Reads metadata.jsonl and publishes papers to the raw-papers topic
-so the Router Agent picks them up for PDF parsing.
-
-Usage:
-    python3 scripts/ingest_dataset.py --data-dir ./data --batch-size 50
-"""
+"""Ingest a locally-downloaded arXiv dataset into the pipeline via Kafka."""
 
 import argparse
 import json

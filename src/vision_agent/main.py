@@ -1,13 +1,4 @@
-"""Vision Agent: Kafka consumer → Pixtral inference → Milvus storage.
-
-This is the centerpiece of the pipeline. It:
-1. Consumes images from the 'visual-assets' Kafka topic
-2. Saves each image to disk for debugging
-3. Sends the image to Pixtral-12B for analysis
-4. Embeds the summary text with sentence-transformers
-5. Stores the summary + embedding in Milvus
-6. Writes a JSON sidecar file next to the image with the VLM output
-"""
+"""Vision Agent: Kafka images -> Pixtral inference -> embed -> Milvus (+ JSON sidecars)."""
 
 import signal
 import sys

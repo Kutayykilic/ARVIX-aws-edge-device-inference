@@ -32,11 +32,7 @@ def download_pdf(url: str, timeout: int = 60) -> bytes:
 
 
 def extract_images(pdf_bytes: bytes, min_size: int = 100) -> list[dict]:
-    """Extract images from a PDF.
-
-    Returns list of dicts with keys:
-        image_b64, page_number, image_width, image_height, xref, bbox
-    """
+    """Extract images from a PDF."""
     doc = fitz.open(stream=pdf_bytes, filetype="pdf")
     images = []
 
@@ -80,11 +76,7 @@ def extract_images(pdf_bytes: bytes, min_size: int = 100) -> list[dict]:
 
 
 def extract_text_blocks(pdf_bytes: bytes) -> list[dict]:
-    """Extract text blocks from a PDF, grouped by section.
-
-    Returns list of dicts with keys:
-        text, section_title, page_number, block_index
-    """
+    """Extract text blocks from a PDF, grouped by section."""
     doc = fitz.open(stream=pdf_bytes, filetype="pdf")
     blocks = []
     current_section = ""
@@ -130,10 +122,7 @@ def associate_captions(
     images: list[dict],
     text_blocks: list[dict],
 ) -> list[tuple[dict, str, str]]:
-    """Associate captions with images based on proximity and 'Figure N' patterns.
-
-    Returns list of (image, figure_label, caption) tuples.
-    """
+    """Associate captions with images via proximity and 'Figure N' patterns."""
     fig_pattern = re.compile(
         r"^(Fig(?:ure)?\.?\s*\d+[a-z]?)\s*[:\.]?\s*(.*)",
         re.IGNORECASE | re.DOTALL,

@@ -1,18 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a Q&A evaluation set from arXiv PDFs using the local Qwen model.
-
-Picks N recent papers, extracts text, asks Qwen to produce K question/answer
-pairs per paper, and writes to data/eval_qa.jsonl.
-
-Output schema (one JSON per line):
-    {
-      "paper_id": "1802.01286",
-      "title": "...",
-      "question": "...",
-      "answer": "...",
-      "source_text": "<excerpt used to generate this Q&A>"
-    }
-"""
+"""Generate a Q&A eval set from arXiv PDFs using the local Qwen model."""
 
 import argparse
 import json

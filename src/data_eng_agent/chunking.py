@@ -14,21 +14,7 @@ def chunk_text(
     overlap: int = 64,
     min_chunk_size: int = 50,
 ) -> list[dict]:
-    """Split text into overlapping chunks.
-
-    Args:
-        text: The text to chunk
-        paper_id: arXiv paper ID for metadata
-        section_title: Section header for metadata
-        page_number: Source page number
-        chunk_size: Target chunk size in characters
-        overlap: Number of overlapping characters between chunks
-        min_chunk_size: Minimum chunk size (discard smaller fragments)
-
-    Returns:
-        List of chunk dicts with keys: chunk_text, paper_id, section_title,
-        chunk_index, page_number
-    """
+    """Split text into overlapping chunks with metadata."""
     text = text.strip()
     if len(text) < min_chunk_size:
         return []

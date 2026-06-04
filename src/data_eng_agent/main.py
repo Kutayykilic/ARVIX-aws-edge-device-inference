@@ -1,8 +1,4 @@
-"""Data Engineering Agent: Spark Structured Streaming for text processing.
-
-Consumes text blocks from Kafka, chunks them, generates embeddings,
-and stores them in Milvus with metadata linking to visual summaries.
-"""
+"""Data Engineering Agent: Spark Structured Streaming for text chunking/embedding."""
 
 import json
 import signal

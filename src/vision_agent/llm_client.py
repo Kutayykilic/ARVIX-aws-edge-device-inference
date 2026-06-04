@@ -1,11 +1,4 @@
-"""HTTP client for LLM vision/text analysis via llama.cpp server.
-
-Supports two modes:
-1. Vision mode (multimodal model like Pixtral): sends image + caption
-2. Caption mode (text-only model like Qwen): generates enhanced summary from caption text
-
-The mode is auto-detected based on whether the server supports image input.
-"""
+"""HTTP client for LLM vision/text analysis via a llama.cpp server."""
 
 import logging
 import time
@@ -48,14 +41,7 @@ def analyze_image(
     caption: str = "",
     settings: Optional[VisionSettings] = None,
 ) -> dict:
-    """Analyze a technical diagram.
-
-    If the server supports vision, sends the image directly.
-    Otherwise, generates an enhanced summary from the caption text.
-
-    Returns:
-        dict with keys: summary, diagram_type, inference_time_seconds
-    """
+    """Analyze a technical diagram via vision, or summarize its caption if vision is unavailable."""
     settings = settings or get_settings().vision
 
     if _check_vision_support(settings):
