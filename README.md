@@ -12,11 +12,11 @@ Built from scratch on a Jetson Xavier AGX with a full big-data stack: **Kafka + 
 |-----------|--------|-------|
 | Dataset downloaded | ✅ Done | **29,698 PDFs (58 GB)** from cs.CV + cs.AI |
 | Metadata harvested | ✅ Done | 30,000 paper records via arXiv OAI-PMH |
-| Infrastructure running | ✅ Up | Kafka, Milvus, Spark, Vision server (Qwen2.5-3B) |
-| Images extracted + summarized | 🔄 In progress | **2000+ images in flight** (686 done + 1000-paper batch running) |
-| Milvus `visual_summaries` collection | ✅ Populated | 710 records (image + embedding) |
-| Milvus `text_chunks` collection | ✅ Populated | 122,191 records (paper text + VLM summaries merged) |
-| Auditor Agent (Q&A API) | ⏳ Ready to start | FastAPI on port 8000 |
+| Infrastructure | ✅ Milvus stack up | Kafka / Milvus / Spark / Vision server (Qwen2.5-3B) — agents started on demand |
+| Images extracted + summarized | ✅ Done (666-paper subset) | **15,209 figure summaries** across **666 papers** (of 29,698) via local Qwen2.5-3B |
+| Milvus `visual_summaries` collection | ◐ Partial | 11,603 vectors loaded; **15,209** summaries on disk — bulk reload reconciles the gap |
+| Milvus `text_chunks` collection | ✅ Populated | 122,191 local · **2,261,717** from the AWS burst run |
+| Auditor Agent (Q&A API) | ✅ Validated | FastAPI on :8000 — Recall@5 ≈ 0.57 at full index (see eval) |
 | Tests | ✅ 32/32 passing | Covers all 5 agents |
 
 ---
