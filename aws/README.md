@@ -1,10 +1,10 @@
 # One-Shot AWS Demo
 
 This deploys the existing Milvus + auditor stack to a single AWS EC2 spot instance
-for an end-to-end demonstration on the full 10k-paper corpus.
+so you can run the whole thing end to end on the full 10k-paper corpus.
 
-It's intentionally dumb: shell scripts, one instance, no managed services.
-For the production-style architecture, see `docs/aws-architecture.md`.
+It's deliberately simple: shell scripts, one instance, no managed services.
+For the larger architecture, see `docs/aws-architecture.md`.
 
 ## What gets deployed
 

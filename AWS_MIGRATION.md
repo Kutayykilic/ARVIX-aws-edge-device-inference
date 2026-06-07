@@ -2,9 +2,9 @@
 
 ## Goal
 
-Move only the **one-shot bulk embedding job** to AWS. The Jetson stays as the query/inference node — it ends up with all ~4.5M vectors stored in its local Milvus after you sync them back.
+Move only the one-shot bulk embedding job to AWS. The Jetson stays as the query and inference node. It ends up with all ~4.5M vectors in its local Milvus once you sync them back.
 
-**Target cost: ~$5 total, one-time.** Everything torn down at the end.
+Target cost is about $5 total, one time. Everything gets torn down at the end.
 
 ## Architecture
 
@@ -36,7 +36,7 @@ Move only the **one-shot bulk embedding job** to AWS. The Jetson stays as the qu
 Run on your Jetson:
 
 ```bash
-# AWS CLI v2 — install if you don't have it
+# AWS CLI v2 (install if you don't have it)
 curl "https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip" -o awscliv2.zip
 unzip awscliv2.zip && sudo ./aws/install
 
@@ -49,7 +49,7 @@ You'll need an IAM user with permissions: `AmazonS3FullAccess`, `AmazonEC2FullAc
 
 ---
 
-## Step 1 — Create the S3 bucket and upload PDFs
+## Step 1: Create the S3 bucket and upload PDFs
 
 ```bash
 # Bucket name must be globally unique
@@ -58,7 +58,7 @@ REGION="us-east-1"
 
 aws s3 mb "s3://${BUCKET}" --region "${REGION}"
 
-# Upload PDFs + metadata (this is the long part — ~30 min on home internet)
+# Upload PDFs + metadata (this is the long part, ~30 min on home internet)
 aws s3 sync data/pdfs/ "s3://${BUCKET}/pdfs/" --storage-class STANDARD_IA
 aws s3 cp data/metadata.jsonl "s3://${BUCKET}/metadata.jsonl"
 
@@ -67,11 +67,11 @@ aws s3 ls "s3://${BUCKET}/pdfs/" --recursive --summarize | tail -3
 # Expect: 29698 files, ~58 GB
 ```
 
-**Alternative:** If upload is too slow, use `aws s3 sync` in parts overnight with `--exclude "*" --include "1802*"` style filters. The bulk ingest can start as soon as PDFs start landing.
+If the upload is too slow, run `aws s3 sync` in parts overnight with `--exclude "*" --include "1802*"` style filters. The bulk ingest can start as soon as PDFs begin landing.
 
 ---
 
-## Step 2 — Push the worker image to ECR
+## Step 2: Push the worker image to ECR
 
 ```bash
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
@@ -91,7 +91,7 @@ Rough time: ~10 min depending on your upload speed. Image is ~2 GB.
 
 ---
 
-## Step 3 — Launch ephemeral Milvus on EC2
+## Step 3: Launch ephemeral Milvus on EC2
 
 You want x86 Milvus since the workers are x86. Milvus standalone's docker-compose works fine.
 
@@ -163,7 +163,7 @@ ssh -i ~/.ssh/rag-bulk-key.pem ec2-user@$MILVUS_PUBLIC \
 
 ---
 
-## Step 4 — Launch spot workers
+## Step 4: Launch spot workers
 
 Each worker pulls the ECR image, downloads its slice of PDFs from S3, chunks, embeds, inserts into the EC2 Milvus.
 
@@ -263,7 +263,7 @@ Budget: 8 × 2 hr × $0.05 = **$0.80 in worker compute**.
 
 ---
 
-## Step 5 — Monitor progress
+## Step 5: Monitor progress
 
 From your Jetson, port-forward to the cloud Milvus and run a little monitor:
 
@@ -296,7 +296,7 @@ aws ec2 describe-instances \
 
 ---
 
-## Step 6 — Export the data back to your Jetson
+## Step 6: Export the data back to your Jetson
 
 Once the cloud ingest is done, dump the collection to Parquet and pull it down.
 
@@ -350,7 +350,7 @@ du -sh data/milvus_export/   # ~2-3 GB
 
 ---
 
-## Step 7 — Import into your Jetson's Milvus
+## Step 7: Import into your Jetson's Milvus
 
 Write a small importer (or use Milvus's native `bulk_insert`):
 
@@ -390,7 +390,7 @@ docker run --rm --network bigdata_project_default -v $(pwd):/app -w /app \
   rag-tests python3 scripts/import_from_parquet.py
 ```
 
-This runs at full local speed (no embedding — vectors are already computed). Expect ~30 min for 4.5M records.
+This runs at full local speed (no embedding, the vectors are already computed). Expect ~30 min for 4.5M records.
 
 Test a query against your Jetson's local Milvus:
 
@@ -404,9 +404,9 @@ Now you should see recent papers on YOLO, Faster-RCNN, etc.
 
 ---
 
-## Step 8 — Tear down AWS
+## Step 8: Tear down AWS
 
-**Critical.** Don't leave EC2 running.
+This part matters: don't leave EC2 running.
 
 ```bash
 # Terminate Milvus host
@@ -423,7 +423,7 @@ aws ec2 delete-security-group --group-id $SG
 aws ec2 delete-key-pair --key-name rag-bulk-key
 rm ~/.ssh/rag-bulk-key.pem
 
-# Optional — keep S3 for a bit in case you want to re-run
+# Optional: keep S3 for a bit in case you want to re-run
 aws s3 rm s3://${BUCKET} --recursive   # when ready to delete
 aws s3 rb s3://${BUCKET}
 
@@ -446,14 +446,14 @@ Should return empty.
 
 | Phase | Duration |
 |---|---|
-| S3 upload (58 GB) | 30–60 min (home upload) |
+| S3 upload (58 GB) | 30-60 min (home upload) |
 | ECR image push | 10 min |
 | Milvus host boot + install | 5 min |
 | Spot worker launch | 2 min |
-| **Ingest (parallel, ~4.5M embeddings)** | **~1–2 hr** |
+| **Ingest (parallel, ~4.5M embeddings)** | **~1-2 hr** |
 | Parquet export + download | 30 min |
 | Jetson import | 30 min |
-| **Total** | **~3–4 hours** |
+| **Total** | **~3-4 hours** |
 
 ## Cost breakdown
 
@@ -464,7 +464,7 @@ Should return empty.
 | EC2 spot workers (c5.xlarge × 8 × 2 hr) | $0.80 |
 | Data egress (export ~3 GB to home) | $0.27 |
 | ECR storage | $0.20 |
-| **Total** | **~$3–5** |
+| **Total** | **~$3-5** |
 
 ## Troubleshooting
 
@@ -474,14 +474,14 @@ Should return empty.
 
 **Spot instance got reclaimed mid-job:**
 - The paper slice it was processing got partially done
-- Simply re-launch a new spot worker with the same `--start`/`--end` tags — duplicates will have the same `b_{pid}_{chunk_idx}` IDs so you'll get duplicate keys. Either (a) use upsert instead of insert, or (b) drop the range from Milvus first and retry.
+- Just re-launch a new spot worker with the same `--start`/`--end` tags. The duplicates will have the same `b_{pid}_{chunk_idx}` IDs, so you'll get duplicate keys. Either (a) use upsert instead of insert, or (b) drop the range from Milvus first and retry.
 
 **Milvus disk fills up:**
 - 4.5M × 384 floats × 4 bytes = ~7 GB vectors. Plus minio doubles it. r5.xlarge's 100 GB volume is fine, but if you bumped chunk_size or processed multiple runs, give it 200 GB.
 
 **Ingest rate is much slower than expected:**
 - Workers are competing for the same NIC reading PDFs from S3. Pre-`aws s3 sync` to each worker's local disk before starting the bulk job.
-- Each worker should use 4 CPU threads for embedding — verify with `htop` via SSH.
+- Each worker should use 4 CPU threads for embedding. Check with `htop` over SSH.
 
 **You want continuous ingest later (not one-shot):**
 - Switch from the "launch + terminate" pattern to an ECS service with SQS queue of paper IDs. Out of scope here, but the `bulk_chunk_all.py` script is already written to accept a slice, so adapting it to pull from SQS is ~30 LOC.
@@ -493,7 +493,7 @@ Should return empty.
 After teardown:
 - All 4.5M vectors imported into local Milvus (`text_chunks` collection)
 - The 1,238 visual summaries you already have (untouched)
-- Your `auditor-agent` at `http://192.168.0.72:8000` — just answers much better queries
+- Your `auditor-agent` at `http://192.168.0.72:8000`, now answering much better queries
 - Zero ongoing AWS cost
 
-The whole thing is designed as a "batch job" — you pay once to populate the DB, then operate locally.
+The whole thing is built as a batch job: you pay once to populate the DB, then run everything locally.
